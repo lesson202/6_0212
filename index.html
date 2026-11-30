@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Створення багатоелементних зображень</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E4EFEC; --ink:#10302F; --mute:#47605E; --paper:#FFFFFF; --soft:#F1F7F5; --line:#BFD6D1;
+  --teal:#0F6E6E; --teal-2:#15938F; --coral:#FF6F59; --mustard:#F2B134; --plum:#5B3B8C;
+  --ok:#0B7A3E; --ok-bg:#DDF5E6; --bad:#B3261E; --bad-bg:#FFE3DF;
+  --ring:#0F6E6E;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1C1E; --ink:#E3F1EE; --mute:#9DB8B4; --paper:#14292C; --soft:#1B3438; --line:#2C4A4E;
+    --teal:#4FC9C2; --teal-2:#3BB0AA; --ok:#76E0A3; --ok-bg:#12301F; --bad:#FF9E95; --bad-bg:#3A1B18; --ring:#4FC9C2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1C1E; --ink:#E3F1EE; --mute:#9DB8B4; --paper:#14292C; --soft:#1B3438; --line:#2C4A4E;
+  --teal:#4FC9C2; --teal-2:#3BB0AA; --ok:#76E0A3; --ok-bg:#12301F; --bad:#FF9E95; --bad-bg:#3A1B18; --ring:#4FC9C2;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Manrope","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1020px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+h1,h2,h3{font-family:"Comfortaa","Manrope","Segoe UI",Arial,sans-serif;line-height:1.2;margin:0;font-weight:700}
+h2{font-size:clamp(24px,4vw,34px)}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 12px}
+kbd{font:700 13px "Manrope",sans-serif;background:var(--soft);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;white-space:nowrap}
+mark{background:#FFE29A;color:#10302F;padding:0 .2em;border-radius:3px}
+.note{font-size:14px;color:var(--mute)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* buttons */
+.btn{font:800 15px "Manrope","Segoe UI",Arial,sans-serif;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+.btn.coral{background:var(--coral);color:#1A0E0B}
+.btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.btn.sm{padding:6px 14px;font-size:14px}
+
+/* top + hero */
+.top{background:linear-gradient(135deg,#0F6E6E 0%,#0B4F57 55%,#25365E 100%);color:#F1FAF8;position:relative;overflow:hidden}
+.topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 0}
+.topbar .tag{font-weight:700;font-size:14px;opacity:.9}
+.top .btn.coral{box-shadow:0 0 0 2px #fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:8px 0 30px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(28px,5.4vw,52px)}
+.hero .lead{font-size:18px;opacity:.92;margin-top:14px;max-width:32em}
+.who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:18px 0 0}
+.who label{font-weight:700}
+.who input{flex:1 1 240px;font:inherit;padding:10px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#10302F}
+.heroStage{perspective:1000px;height:300px;display:flex;align-items:center;justify-content:center}
+.timeline{display:grid;grid-template-columns:6fr 3fr 4fr 4fr 9fr 14fr 2fr;gap:6px;margin:0 0 30px;padding:0;list-style:none}
+.timeline a{display:block;height:100%;text-decoration:none;color:#F1FAF8;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.3;border-top:4px solid var(--mustard)}
+.timeline li:nth-child(even) a{border-top-color:var(--coral)}
+.timeline b{display:block;font-size:13.5px}
+@media (max-width:820px){.timeline{grid-template-columns:1fr 1fr}}
+
+/* sections: layered paper */
+section{padding:52px 0 6px}
+.shead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.badge{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--teal);color:#fff;font:700 20px "Comfortaa",sans-serif;box-shadow:5px 5px 0 var(--mustard)}
+.pts{display:inline-block;font:800 14px "Manrope",sans-serif;background:var(--coral);color:#1A0E0B;border-radius:999px;padding:2px 12px;white-space:nowrap}
+.lede{font-size:18px;max-width:42em}
+.sheet{position:relative;background:var(--paper);border-radius:18px;padding:clamp(16px,3vw,26px);margin:6px 10px 18px 0;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sheet::before,.sheet::after{content:"";position:absolute;inset:0;border-radius:18px;z-index:-1}
+.sheet::before{background:var(--mustard);transform:translate(6px,6px)}
+.sheet::after{background:var(--coral);transform:translate(12px,12px);z-index:-2}
+.sheet.alt::before{background:var(--teal-2)}
+.sheet.alt::after{background:var(--plum)}
+.stack{position:relative;z-index:0}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.tool{background:var(--soft);border-radius:14px;padding:12px 14px;border-left:6px solid var(--teal)}
+.tool:nth-child(3n+2){border-left-color:var(--coral)}.tool:nth-child(3n){border-left-color:var(--mustard)}
+.tool b{display:block;margin-bottom:2px}
+.princ{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.pr{background:var(--soft);border-radius:14px;padding:12px 14px}
+.pr svg{width:100%;height:auto;display:block;border-radius:8px;background:#fff;margin-bottom:8px}
+.pr b{display:block}
+
+/* exploded 3D */
+.ex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:760px){.ex{grid-template-columns:1fr}}
+.exStage{perspective:1100px;height:390px;display:flex;align-items:flex-end;padding-bottom:56px;justify-content:center;touch-action:none;cursor:grab;border-radius:14px;background:radial-gradient(circle at 50% 40%,var(--soft),var(--paper));overflow:hidden}
+.exStage:active{cursor:grabbing}
+.exObj{position:relative;width:300px;height:200px;transform-style:preserve-3d}
+.exL{position:absolute;inset:0;border-radius:10px;transition:transform .35s ease,opacity .25s}
+@media (prefers-reduced-motion:reduce){.exL{transition:none}}
+.exL svg{width:100%;height:100%;display:block;border-radius:10px}
+.exL .frame{position:absolute;inset:0;border:2px dashed rgba(16,48,47,.35);border-radius:10px;pointer-events:none;opacity:0;transition:opacity .25s}
+.exObj.open .exL .frame{opacity:1}
+.exL.hi .frame{border-color:var(--coral);border-style:solid;opacity:1}
+.exL .lbl{position:absolute;left:6px;top:-26px;font:800 12px "Manrope",sans-serif;background:var(--teal);color:#fff;padding:2px 8px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .25s}
+.exObj.open .exL .lbl{opacity:1}
+.ctl{display:grid;gap:10px}
+.ctl .row{display:grid;grid-template-columns:8em 1fr 3em;gap:8px;align-items:center}
+.ctl label{font-weight:700;font-size:14px}
+.ctl input[type=range]{width:100%;accent-color:var(--teal)}
+.ctl output{text-align:right;font-size:14px}
+.lyr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lyr li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:6px 10px}
+.lyr li .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.lyr li label{flex:1;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.lyr li input{accent-color:var(--teal);width:17px;height:17px}
+
+/* A/B */
+.ab{display:grid;gap:18px}
+.pair{background:var(--soft);border-radius:14px;padding:14px}
+.pair .q{font-weight:800;margin-bottom:8px}
+.pair .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair button{background:var(--paper);border:3px solid transparent;border-radius:12px;padding:8px;cursor:pointer;text-align:left;font:700 14px "Manrope",sans-serif;color:var(--ink)}
+.pair button:hover{border-color:var(--line)}
+.pair button svg{width:100%;height:auto;display:block;border-radius:8px;background:#fff;margin-bottom:6px}
+.pair button.right{border-color:var(--ok);background:var(--ok-bg)}
+.pair button.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.pair button:disabled{cursor:default}
+.fb{margin-top:8px;font-size:15px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+
+/* mini editor */
+.ed{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.ed{grid-template-columns:1fr}}
+.board{position:relative;width:100%;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:linear-gradient(#BFE3FF 0 62%,#F4F8FB 62% 100%);touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 0 0 2px var(--line)}
+.board .third{position:absolute;pointer-events:none;background:rgba(255,111,89,.85)}
+.board .third.v{top:0;bottom:0;width:2px}
+.board .third.h{left:0;right:0;height:2px}
+.board .dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#FF6F59;box-shadow:0 0 0 3px rgba(255,255,255,.8);pointer-events:none}
+.board.nothirds .third,.board.nothirds .dot{display:none}
+.el{position:absolute;cursor:grab;touch-action:none}
+.el:active{cursor:grabbing}
+.el.sel{outline:3px dashed var(--plum);outline-offset:3px;border-radius:6px}
+.el svg{display:block;width:100%;height:100%}
+.el.title{font:700 clamp(14px,3vw,26px) "Comfortaa",sans-serif;color:#10302F;white-space:nowrap;background:rgba(255,255,255,.75);padding:2px 10px;border-radius:8px}
+.edctl{display:grid;gap:10px}
+.edctl .bt{display:flex;flex-wrap:wrap;gap:6px}
+.checks{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.checks li{border-radius:10px;padding:8px 12px;background:var(--soft)}
+.checks li.ok{background:var(--ok-bg);color:var(--ok)}
+.checks li.no{background:var(--bad-bg);color:var(--bad)}
+
+/* tasks */
+.steps{list-style:none;margin:0;padding:0}
+.steps li{margin:0 0 4px}
+.steps label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:8px 10px;border-radius:12px}
+.steps label:hover{background:var(--soft)}
+.steps input{margin-top:4px;accent-color:var(--teal);width:20px;height:20px;flex:none}
+.steps input:checked+span{color:var(--mute)}
+.group{font:700 16px "Comfortaa",sans-serif;margin:20px 0 4px;color:var(--teal)}
+.progress{display:flex;align-items:center;gap:12px;margin:12px 0 4px;font-weight:700}
+.bar{flex:1;height:12px;border-radius:999px;overflow:hidden;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--coral));transition:width .25s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.sample{display:grid;grid-template-columns:minmax(0,280px) 1fr;gap:18px;align-items:start;margin:10px 0}
+@media (max-width:660px){.sample{grid-template-columns:1fr}}
+.sample svg{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 0 0 2px var(--line)}
+details.hint{margin:12px 0;border-radius:12px;background:var(--soft)}
+details.hint summary{cursor:pointer;padding:10px 14px;font-weight:800}
+details.hint div{padding:0 14px 12px}
+.crit{background:var(--soft);border-radius:14px;padding:8px}
+.bonus li{margin-bottom:8px}
+
+/* summary */
+.sum{border-radius:18px;background:linear-gradient(135deg,#0F6E6E,#25365E);color:#F1FAF8;padding:22px 24px}
+.sum h3{margin:0;font-size:21px}
+.sum dl{display:grid;grid-template-columns:1fr auto;gap:6px 18px;margin:14px 0}
+.sum dt{opacity:.85}
+.sum dd{margin:0;font-weight:800;text-align:right}
+.sum .total{font:700 30px "Comfortaa",sans-serif}
+.sum .small{font-size:14px;opacity:.85;margin:6px 0 0}
+footer{margin:60px 0 30px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- layer artwork reused by hero and 3D lab -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FC4FF"/><stop offset="1" stop-color="#E8F6FF"/></linearGradient>
+    <clipPath id="cpPhoto"><circle cx="78" cy="96" r="54"/></clipPath>
+  </defs>
+  <symbol id="L0" viewBox="0 0 300 200"><rect width="300" height="200" rx="10" fill="url(#gBg)"/><rect y="150" width="300" height="50" fill="#F4F8FB"/></symbol>
+  <symbol id="L1" viewBox="0 0 300 200"><g clip-path="url(#cpPhoto)"><rect x="20" y="40" width="120" height="120" fill="#BFE3FF"/><polygon points="20,150 60,92 92,130 116,104 140,150" fill="#3F7F6B"/><polygon points="60,92 70,106 50,106" fill="#fff"/><circle cx="110" cy="68" r="10" fill="#FFE27A"/></g><circle cx="78" cy="96" r="54" fill="none" stroke="#fff" stroke-width="6"/></symbol>
+  <symbol id="L2" viewBox="0 0 300 200"><rect x="150" y="70" width="128" height="78" rx="14" fill="#FF6F59"/><rect x="150" y="156" width="128" height="10" rx="5" fill="#0F6E6E"/></symbol>
+  <symbol id="L3" viewBox="0 0 300 200"><g fill="#fff" stroke="#0F6E6E" stroke-width="2"><path d="M246 30 l0 26 M233 43 l26 0 M237 34 l18 18 M255 34 l-18 18"/><path d="M196 24 l0 18 M187 33 l18 0 M190 27 l12 12 M202 27 l-12 12"/></g><circle cx="38" cy="30" r="6" fill="#F2B134"/><circle cx="58" cy="22" r="4" fill="#F2B134"/></symbol>
+  <symbol id="L4" viewBox="0 0 300 200"><text x="214" y="102" text-anchor="middle" font-family="Comfortaa,sans-serif" font-weight="700" font-size="17" fill="#fff">Зимові</text><text x="214" y="124" text-anchor="middle" font-family="Comfortaa,sans-serif" font-weight="700" font-size="17" fill="#fff">канікули</text><text x="214" y="185" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="700" font-size="10" fill="#10302F">з 25 грудня</text></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <button type="button" class="btn coral" id="clearTop">Очистити</button>
+      <span class="tag">Тема 4. Графічні зображення · урок 25</span>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Створення багатоелементних зображень</h1>
+        <p class="lead">Плакат, колаж, інфографіка — це зображення з багатьох елементів: фото, фігур, графіки й тексту. Вчимося складати їх так, щоб вони виглядали цілісно. Усього 12 балів.</p>
+        <div class="who">
+          <label for="name">Твоє прізвище та ім’я</label>
+          <input id="name" type="text" autocomplete="off" placeholder="Наприклад, Коваленко Олена">
+        </div>
+      </div>
+      <div class="heroStage" aria-hidden="true"><div class="exObj" id="heroObj"></div></div>
+    </div>
+    <ol class="timeline" aria-label="План уроку">
+      <li><a href="#theory"><b>Теорія</b>6 хв</a></li>
+      <li><a href="#layers3d"><b>3D-шари</b>3 хв</a></li>
+      <li><a href="#ab"><b>Що краще?</b>4 хв</a></li>
+      <li><a href="#editor"><b>Збери кадр</b>4 хв</a></li>
+      <li><a href="#z1"><b>Колаж</b>9 хв</a></li>
+      <li><a href="#z2"><b>Інфографіка</b>14 хв</a></li>
+      <li><a href="#sum"><b>Підсумок</b>2 хв</a></li>
+    </ol>
+    <p class="note" style="color:#CFE6E2;margin:-18px 0 26px">Разом 42 хвилини плюс 3 хвилини інструктажу з БЖД на початку.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- THEORY -->
+  <section id="theory">
+    <div class="shead"><span class="badge">1</span><h2>Теорія</h2></div>
+    <div class="stack"><div class="sheet">
+      <p class="lede"><mark>Багатоелементне зображення</mark> складається з кількох різних елементів: тла, фотографій, фігур, готової графіки, ліній і тексту. Кожен елемент лежить у власному шарі. Щоб усе разом виглядало цілісно, елементи вирівнюють, групують і розташовують за правилами композиції.</p>
+
+      <h3>Інструменти Canva для таких зображень</h3>
+      <div class="tools">
+        <div class="tool"><b>Frames (рамки)</b>Elements → Frames. Рамка — це «вікно» певної форми (коло, серце, полароїд), у яке перетягують фото, доки воно не «защепнеться».</div>
+        <div class="tool"><b>Grids (сітки)</b>Elements → Grids. Кілька рамок, розкладених сіткою: основа колажу. Кнопка Spacing змінює відступи між клітинками.</div>
+        <div class="tool"><b>Photos</b>Пошук у Elements, далі вкладка Photos. Фото перетягують у рамку чи сітку.</div>
+        <div class="tool"><b>Двічі клацнути на фото в рамці</b>Можна посунути фото всередині рамки й вибрати вдалий фрагмент.</div>
+        <div class="tool"><b>Position → Align</b>Вирівнює виділені елементи між собою чи по сторінці; Distribute робить рівні відстані.</div>
+        <div class="tool"><b>Tidy up</b>Вирівнює й розподіляє виділені елементи одночасно, одним натисканням.</div>
+        <div class="tool"><b>Group, Lock</b>Групувати: <kbd>Ctrl</kbd> + <kbd>G</kbd>. Замок захищає готове тло від випадкових змін.</div>
+        <div class="tool"><b>Layers, Transparency</b>Position → Layers показує порядок. Прозорість робить плашки під текстом напівпрозорими.</div>
+      </div>
+
+      <h3>П’ять правил композиції</h3>
+      <div class="princ">
+        <div class="pr"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="16" y="18" width="40" height="54" rx="6" fill="#FF6F59"/><rect x="66" y="20" width="70" height="8" rx="4" fill="#0F6E6E"/><rect x="66" y="36" width="60" height="6" rx="3" fill="#9DB8B4"/><rect x="66" y="48" width="66" height="6" rx="3" fill="#9DB8B4"/><rect x="66" y="60" width="50" height="6" rx="3" fill="#9DB8B4"/></svg><b>Вирівнювання</b>Усі елементи стоять по одних невидимих лініях.</div>
+        <div class="pr"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="16" width="56" height="40" rx="6" fill="#7FC4FF"/><rect x="14" y="62" width="50" height="6" rx="3" fill="#0F6E6E"/><rect x="90" y="16" width="56" height="40" rx="6" fill="#F2B134"/><rect x="90" y="62" width="50" height="6" rx="3" fill="#0F6E6E"/></svg><b>Близькість</b>Підпис стоїть поруч зі своїм фото, а не з чужим.</div>
+        <div class="pr"><svg viewBox="0 0 160 90" aria-hidden="true"><g fill="#fff" stroke="#0F6E6E" stroke-width="2"><rect x="12" y="20" width="40" height="50" rx="8"/><rect x="60" y="20" width="40" height="50" rx="8"/><rect x="108" y="20" width="40" height="50" rx="8"/></g><g fill="#FF6F59"><circle cx="32" cy="38" r="8"/><circle cx="80" cy="38" r="8"/><circle cx="128" cy="38" r="8"/></g></svg><b>Повтор</b>Однакові картки, кольори, шрифти — і дизайн виглядає цілісним.</div>
+        <div class="pr"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="14" width="132" height="26" rx="6" fill="#0F6E6E"/><rect x="14" y="48" width="70" height="8" rx="4" fill="#9DB8B4"/><rect x="14" y="62" width="56" height="8" rx="4" fill="#9DB8B4"/></svg><b>Контраст і головне</b>Найважливіше — найбільше й найпомітніше.</div>
+        <div class="pr"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#E8F6FF"/><g stroke="#FF6F59" stroke-width="1.5"><line x1="53" y1="0" x2="53" y2="90"/><line x1="107" y1="0" x2="107" y2="90"/><line x1="0" y1="30" x2="160" y2="30"/><line x1="0" y1="60" x2="160" y2="60"/></g><circle cx="107" cy="60" r="14" fill="#F2B134"/></svg><b>Правило третин</b>Головний об’єкт ставлять не в центр, а біля перетину ліній, що ділять кадр на три частини.</div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 3D LAYERS -->
+  <section id="layers3d">
+    <div class="shead"><span class="badge">2</span><h2>3D: розбери плакат на шари</h2></div>
+    <div class="stack"><div class="sheet alt">
+      <p>Цей маленький плакат складається з п’яти шарів. Потягни повзунок «Розібрати», щоб розсунути їх у 3D, і обертай модель мишкою чи пальцем. Вимикай шари галочками й дивись, що зникає.</p>
+      <div class="ex">
+        <div class="exStage" id="exStage" aria-label="3D-модель шарів: тягни, щоб обертати"><div class="exObj" id="exObj"></div></div>
+        <div class="ctl">
+          <div class="row"><label for="exGap">Розібрати</label><input id="exGap" type="range" min="0" max="60" value="38"><output id="oGap">38</output></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="exFlat">Зібрати</button><button type="button" class="btn sm ghost" id="exOpen">Розібрати</button><button type="button" class="btn sm ghost" id="exFront">Подивитися спереду</button></div>
+          <ul class="lyr" id="exList"></ul>
+          <p class="note" style="margin:0">У Canva такий список шарів відкривається в <b>Position → Layers</b>. Верхній у списку лежить найближче до глядача.</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- A/B -->
+  <section id="ab">
+    <div class="shead"><span class="badge">3</span><h2>Що краще? <span class="pts">2 бали</span></h2></div>
+    <div class="stack"><div class="sheet">
+      <p>У кожній парі обери варіант, який краще відповідає правилам композиції. Змінити вибір не можна, тому подумай перед натисканням.</p>
+      <div class="ab" id="abHost"></div>
+      <p class="msg" id="abMsg" role="status" style="font-weight:800;margin-top:12px"></p>
+    </div></div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editor">
+    <div class="shead"><span class="badge">4</span><h2>Збери кадр за правилом третин <span class="pts">2 бали</span></h2></div>
+    <div class="stack"><div class="sheet alt">
+      <p>Це міні-редактор. Перетягуй елементи на полотні. Будинок — головний об’єкт, тож постав його центр біля одного з <b>червоних перетинів</b>. Заголовок «Мій дім» постав <b>по центру</b> у <b>верхній третині</b>. Кнопки «Вище» й «Нижче» змінюють порядок вибраного елемента.</p>
+      <div class="ed">
+        <div class="board" id="board" aria-label="Полотно міні-редактора"></div>
+        <div class="edctl">
+          <label style="font-weight:700"><input type="checkbox" id="thirds" checked style="accent-color:var(--teal);width:17px;height:17px;vertical-align:-3px"> Показати сітку третин</label>
+          <div><b>Вибрано:</b> <span id="selName">нічого</span></div>
+          <div class="bt"><button type="button" class="btn sm ghost" id="edUp">Вище</button><button type="button" class="btn sm ghost" id="edDown">Нижче</button><button type="button" class="btn sm ghost" id="edReset">Спочатку</button></div>
+          <button type="button" class="btn" id="edCheck">Перевірити</button>
+          <ul class="checks" id="edChecks"></ul>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- TASK 1 -->
+  <section id="z1">
+    <div class="shead"><span class="badge">5</span><h2>Завдання 1. Колаж «Моя зима» <span class="pts">3 бали</span></h2></div>
+    <div class="stack"><div class="sheet">
+      <div class="sample">
+        <svg viewBox="0 0 280 280" role="img" aria-label="Зразок: колаж із чотирьох фото в сітці з напівпрозорою плашкою й написом">
+          <rect width="280" height="280" fill="#fff"/>
+          <rect x="8" y="8" width="128" height="128" rx="6" fill="#9FD0F5"/><polygon points="8,130 50,80 80,110 104,90 136,130" fill="#3F7F6B"/>
+          <rect x="144" y="8" width="128" height="128" rx="6" fill="#DDEAF6"/><circle cx="208" cy="80" r="26" fill="#fff" stroke="#9AA6B8" stroke-width="2"/><circle cx="208" cy="44" r="16" fill="#fff" stroke="#9AA6B8" stroke-width="2"/>
+          <rect x="8" y="144" width="128" height="128" rx="6" fill="#25365E"/><g fill="#FFE27A"><circle cx="40" cy="180" r="3"/><circle cx="90" cy="170" r="2"/><circle cx="110" cy="210" r="3"/><circle cx="60" cy="240" r="2"/></g>
+          <rect x="144" y="144" width="128" height="128" rx="6" fill="#F2B134"/><polygon points="208,170 240,230 176,230" fill="#2E7D4F"/>
+          <rect x="60" y="112" width="160" height="56" rx="14" fill="#0F6E6E" opacity=".88"/>
+          <text x="140" y="148" text-anchor="middle" font-family="Comfortaa,sans-serif" font-weight="700" font-size="22" fill="#fff">Моя зима</text>
+        </svg>
+        <div>
+          <p>Створи колаж із чотирьох зимових фото в сітці й додай назву на напівпрозорій плашці.</p>
+          <div class="progress"><span id="prog-z1">Виконано 0 з 8 кроків</span><div class="bar"><i id="bar-z1"></i></div></div>
+        </div>
+      </div>
+      <ul class="steps">
+        <li><label><input type="checkbox" data-step="z1"><span>Створи дизайн <b>1080 × 1080 px</b> (<b>Create a design → Custom size</b>).</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span>Відкрий <b>Elements</b> → у розділі <b>Browse categories</b> вибери <b>Grids</b> і додай сітку з чотирма клітинками.</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span>У полі пошуку Elements введи «зима», відкрий <b>Photos</b> і перетягни по фото в кожну клітинку, доки воно не «защепнеться».</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span>Двічі клацни на фото в клітинці й посунь його, щоб у кадр потрапила найцікавіша частина.</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span>Виділи сітку, натисни <b>Spacing</b> на панелі й збільш відступи між клітинками.</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span>Додай прямокутник-плашку із заокругленими кутами в центрі, зроби його напівпрозорим (<b>Transparency</b> приблизно 85) і напиши на ньому <b>«Моя зима»</b> (<kbd>T</kbd>).</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span>Виділи плашку й напис, згрупуй (<kbd>Ctrl</kbd> + <kbd>G</kbd>) і вирівняй групу по центру сторінки (<b>Position → Align</b>).</span></label></li>
+        <li><label><input type="checkbox" data-step="z1"><span><b>Share → Download</b>, тип <b>PNG</b>, ім’я <b>колаж</b>.</span></label></li>
+      </ul>
+      <p class="group">Самоперевірка (1 пункт = 1 бал)</p>
+      <div class="crit"><ul class="steps" data-crit="z1">
+        <li><label><input type="checkbox"><span>Сітка з чотирьох клітинок заповнена фото, у кожному вибрано вдалий фрагмент.</span></label></li>
+        <li><label><input type="checkbox"><span>Відступи між клітинками збільшено; напівпрозора плашка з назвою добре читається.</span></label></li>
+        <li><label><input type="checkbox"><span>Плашку з назвою згруповано й вирівняно по центру, файл PNG завантажено.</span></label></li>
+      </ul></div>
+    </div></div>
+  </section>
+
+  <!-- TASK 2 -->
+  <section id="z2">
+    <div class="shead"><span class="badge">6</span><h2>Завдання 2. Інфографіка «Безпечна зима» <span class="pts">5 балів</span></h2></div>
+    <div class="stack"><div class="sheet alt">
+      <div class="sample">
+        <svg viewBox="0 0 270 338" role="img" aria-label="Зразок: інфографіка з заголовком і трьома однаковими картками з круглими фото, номерами й підписами">
+          <rect width="270" height="338" fill="#DDF0FB"/>
+          <g fill="#fff" opacity=".7"><circle cx="30" cy="30" r="4"/><circle cx="240" cy="50" r="5"/><circle cx="250" cy="300" r="4"/><circle cx="20" cy="250" r="3"/></g>
+          <text x="135" y="40" text-anchor="middle" font-family="Comfortaa,sans-serif" font-weight="700" font-size="22" fill="#0F3B4A">Безпечна зима</text>
+          <text x="135" y="60" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="700" font-size="11" fill="#47605E">3 прості правила</text>
+          <g>
+            <rect x="20" y="76" width="230" height="70" rx="14" fill="#fff"/><circle cx="56" cy="111" r="24" fill="#FF6F59"/><circle cx="78" cy="92" r="10" fill="#0F6E6E"/><text x="78" y="96" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="#fff">1</text><text x="96" y="108" font-family="Manrope,sans-serif" font-weight="800" font-size="12" fill="#10302F">Тепло вдягайся</text><text x="96" y="124" font-family="Manrope,sans-serif" font-size="10" fill="#47605E">шапка, шарф, рукавиці</text>
+            <rect x="20" y="164" width="230" height="70" rx="14" fill="#fff"/><circle cx="56" cy="199" r="24" fill="#7FC4FF"/><circle cx="78" cy="180" r="10" fill="#0F6E6E"/><text x="78" y="184" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="#fff">2</text><text x="96" y="196" font-family="Manrope,sans-serif" font-weight="800" font-size="12" fill="#10302F">Не виходь на лід</text><text x="96" y="212" font-family="Manrope,sans-serif" font-size="10" fill="#47605E">тонкий лід небезпечний</text>
+            <rect x="20" y="252" width="230" height="70" rx="14" fill="#fff"/><circle cx="56" cy="287" r="24" fill="#F2B134"/><circle cx="78" cy="268" r="10" fill="#0F6E6E"/><text x="78" y="272" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="#fff">3</text><text x="96" y="284" font-family="Manrope,sans-serif" font-weight="800" font-size="12" fill="#10302F">Будь помітним</text><text x="96" y="300" font-family="Manrope,sans-serif" font-size="10" fill="#47605E">світловідбивачі в темряві</text>
+          </g>
+          <g stroke="#0F6E6E" stroke-width="2" stroke-dasharray="4 4"><line x1="56" y1="146" x2="56" y2="164"/><line x1="56" y1="234" x2="56" y2="252"/></g>
+        </svg>
+        <div>
+          <p>Створи інфографіку з порадами. Кожна порада — картка з кількох елементів: фон картки, кругла рамка з фото, номер і текст. Картки однакові, вирівняні й мають рівні відступи.</p>
+          <div class="progress"><span id="prog-z2">Виконано 0 з 13 кроків</span><div class="bar"><i id="bar-z2"></i></div></div>
+        </div>
+      </div>
+
+      <p class="group">А. Основа</p>
+      <ul class="steps">
+        <li><label><input type="checkbox" data-step="z2"><span>Створи дизайн <b>1080 × 1350 px</b>.</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Клацни на порожнє місце сторінки й через плитку кольору задай світло-блакитне тло.</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Вгорі додай заголовок <b>«Безпечна зима»</b> і підзаголовок <b>«3 прості правила»</b>. Заголовок великий, підзаголовок менший, обидва по центру.</span></label></li>
+      </ul>
+      <p class="group">Б. Перша картка</p>
+      <ul class="steps">
+        <li><label><input type="checkbox" data-step="z2"><span>Додай білий прямокутник із заокругленими кутами: це основа картки.</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span><b>Elements → Frames</b> → кругла рамка. Постав її ліворуч на картці й перетягни в неї фото з <b>Photos</b> (шапка, шарф, рукавиці).</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Номер: маленьке коло біля рамки й текст «1» на ньому (або двічі клацни на колі й впиши цифру).</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Праворуч від рамки — текст поради: жирний рядок «Тепло вдягайся» і дрібніший рядок під ним.</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Виділи всі частини картки й згрупуй (<kbd>Ctrl</kbd> + <kbd>G</kbd>).</span></label></li>
+      </ul>
+      <p class="group">В. Ще дві картки</p>
+      <ul class="steps">
+        <li><label><input type="checkbox" data-step="z2"><span>Скопіюй групу двічі (<kbd>Ctrl</kbd> + <kbd>C</kbd>, <kbd>Ctrl</kbd> + <kbd>V</kbd>). У копіях заміни фото (перетягни нове на старе), номер і текст: «Не виходь на тонкий лід», «Будь помітним у темряві».</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Виділи три картки й натисни <b>Position → Tidy up</b> (або <b>Align</b> лівим краєм і <b>Distribute</b> по вертикалі), щоб відстані стали рівними.</span></label></li>
+      </ul>
+      <p class="group">Г. Деталі й порядок</p>
+      <ul class="steps">
+        <li><label><input type="checkbox" data-step="z2"><span>Між картками постав пунктирні лінії (<kbd>L</kbd>, стиль лінії — пунктир).</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Додай кілька сніжинок з <b>Elements → Graphics</b>, зроби їх напівпрозорими й опусти під картки (<b>Backward</b>).</span></label></li>
+        <li><label><input type="checkbox" data-step="z2"><span>Перевір <b>Position → Layers</b>, переконайся, що не більше двох шрифтів, і завантаж <b>PNG</b> під назвою <b>інфографіка</b>.</span></label></li>
+      </ul>
+      <details class="hint"><summary>Щось не виходить?</summary><div>
+        <p><b>Фото не заходить у рамку.</b> Тягни фото прямо на рамку й відпусти, коли воно заповнить її.</p>
+        <p><b>Копія картки змінює і першу.</b> Перевір, що ти скопіював(ла) групу, а не тільки її частину. Заміна фото в рамці на одній картці на інші не впливає.</p>
+        <p><b>Немає Tidy up.</b> Тоді вирівняй картки вручну: Position → Align (по лівому краю) і Distribute (рівномірно по вертикалі).</p>
+      </div></details>
+      <p class="group">Самоперевірка (1 пункт = 1 бал)</p>
+      <div class="crit"><ul class="steps" data-crit="z2">
+        <li><label><input type="checkbox"><span>Є тло, великий заголовок і менший підзаголовок по центру.</span></label></li>
+        <li><label><input type="checkbox"><span>Три картки: у кожній кругла рамка з фото, номер і текст поради; кожна картка згрупована.</span></label></li>
+        <li><label><input type="checkbox"><span>Картки однакові, вирівняні й мають рівні відступи (Tidy up або Align і Distribute).</span></label></li>
+        <li><label><input type="checkbox"><span>Є пунктирні лінії й графіка, графіка лежить під картками.</span></label></li>
+        <li><label><input type="checkbox"><span>Не більше двох шрифтів, усе добре читається, PNG завантажено.</span></label></li>
+      </ul></div>
+      <h3>Для тих, хто впорався раніше</h3>
+      <ol class="bonus">
+        <li>Додай четверту картку з власною порадою. Скільки часу забрало порівняно з першою?</li>
+        <li>У колажі заміни сітку на рамки різної форми (коло, серце, полароїд) і розстав їх за правилом третин.</li>
+        <li>Зроби варіант інфографіки в нічних кольорах, змінивши лише кольори тла й карток.</li>
+      </ol>
+    </div></div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="sum">
+    <div class="shead"><span class="badge">7</span><h2>Підсумок</h2></div>
+    <div class="sum" aria-live="polite">
+      <h3 id="sumName">Мій підсумок</h3>
+      <dl>
+        <dt>Що краще?</dt><dd id="s-ab">0 з 2</dd>
+        <dt>Збери кадр за правилом третин</dt><dd id="s-ed">0 з 2</dd>
+        <dt>Завдання 1. Колаж</dt><dd id="s-z1">0 з 3</dd>
+        <dt>Завдання 2. Інфографіка</dt><dd id="s-z2">0 з 5</dd>
+        <dt>Разом</dt><dd class="total" id="s-tot">0 з 12</dd>
+      </dl>
+      <p class="small">Покажи вчителю файли колаж.png та інфографіка.png разом із цим підсумком. Остаточну оцінку виставляє вчитель.</p>
+      <p style="margin:12px 0 0"><button type="button" class="btn coral" id="clearBottom">Очистити</button></p>
+    </div>
+  </section>
+
+  <footer>Тема 4. Графічні зображення, урок 25. Дії в Canva описано за довідкою Canva (рамки, сітки, вирівнювання).</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var store = {
+    get: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { window.localStorage.setItem(k,v); } catch(e){} }
+  };
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var resets = [];
+  var pts = {ab:0, ed:0, z1:0, z2:0};
+
+  var nameInput = $("#name");
+  nameInput.value = store.get("u25_name") || "";
+  function renderName(){ var v = nameInput.value.trim(); $("#sumName").textContent = v ? "Підсумок: " + v : "Мій підсумок"; }
+  nameInput.addEventListener("input", function(){ store.set("u25_name", nameInput.value); renderName(); });
+  renderName();
+
+  /* ---------- layered 3D ---------- */
+  var LAYERS = [["Тло","L0","#7FC4FF"],["Фото в рамці","L1","#3F7F6B"],["Фігури","L2","#FF6F59"],["Графіка","L3","#F2B134"],["Текст","L4","#10302F"]];
+  function buildLayers(host, withLabels){
+    host.innerHTML = "";
+    LAYERS.forEach(function(L,i){
+      var d = document.createElement("div"); d.className = "exL"; d.setAttribute("data-i", i);
+      d.innerHTML = '<svg viewBox="0 0 300 200"><use href="#' + L[1] + '"/></svg><span class="frame"></span>' + (withLabels ? '<span class="lbl">' + (i+1) + '. ' + L[0] + '</span>' : '');
+      host.appendChild(d);
+    });
+  }
+  function placeLayers(host, gap){
+    $$(".exL",host).forEach(function(d){ var i = +d.getAttribute("data-i"); d.style.transform = "translateZ(" + (i*gap) + "px)"; });
+  }
+  /* hero */
+  var hero = $("#heroObj"); buildLayers(hero, false); placeLayers(hero, 26);
+  var hAng = 0;
+  function heroTick(){
+    if(!reduce){ hAng += 0.012; }
+    var ry = reduce ? -28 : -28 + Math.sin(hAng)*14, rx = 52;
+    hero.style.transform = "rotateX(" + rx + "deg) rotateZ(" + ry + "deg)";
+    if(!reduce) requestAnimationFrame(heroTick);
+  }
+  heroTick();
+  /* lab */
+  var ex = {rx:52, rz:-28, drag:false, lx:0, ly:0};
+  var exObj = $("#exObj"); buildLayers(exObj, true);
+  function exApply(){
+    var gap = +$("#exGap").value; $("#oGap").textContent = gap;
+    placeLayers(exObj, gap); exObj.classList.toggle("open", gap > 8);
+    exObj.style.transform = "rotateX(" + ex.rx + "deg) rotateZ(" + ex.rz + "deg)";
+  }
+  $("#exGap").addEventListener("input", exApply);
+  $("#exFlat").addEventListener("click", function(){ $("#exGap").value = 0; exApply(); });
+  $("#exOpen").addEventListener("click", function(){ $("#exGap").value = 48; ex.rx = 52; ex.rz = -28; exApply(); });
+  $("#exFront").addEventListener("click", function(){ ex.rx = 0; ex.rz = 0; exApply(); });
+  var stage = $("#exStage");
+  stage.addEventListener("pointerdown", function(e){ ex.drag = true; ex.lx = e.clientX; ex.ly = e.clientY; try{ stage.setPointerCapture(e.pointerId); }catch(er){} e.preventDefault(); });
+  stage.addEventListener("pointermove", function(e){
+    if(!ex.drag) return;
+    ex.rz += (e.clientX - ex.lx)*0.4; ex.rx = Math.max(0, Math.min(80, ex.rx - (e.clientY - ex.ly)*0.4));
+    ex.lx = e.clientX; ex.ly = e.clientY; exObj.style.transform = "rotateX(" + ex.rx + "deg) rotateZ(" + ex.rz + "deg)";
+  });
+  window.addEventListener("pointerup", function(){ ex.drag = false; });
+  function buildList(){
+    var ul = $("#exList"); ul.innerHTML = "";
+    LAYERS.slice().reverse().forEach(function(L, ri){
+      var i = LAYERS.length - 1 - ri;
+      var li = document.createElement("li");
+      var sw = document.createElement("span"); sw.className = "sw"; sw.style.background = L[2];
+      var lab = document.createElement("label");
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+      cb.addEventListener("change", function(){ var d = $('.exL[data-i="'+i+'"]', exObj); d.style.opacity = cb.checked ? 1 : 0; });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode((i+1) + ". " + L[0]));
+      li.appendChild(sw); li.appendChild(lab);
+      li.addEventListener("mouseenter", function(){ var d = $('.exL[data-i="'+i+'"]', exObj); d.classList.add("hi"); });
+      li.addEventListener("mouseleave", function(){ var d = $('.exL[data-i="'+i+'"]', exObj); d.classList.remove("hi"); });
+      ul.appendChild(li);
+    });
+  }
+  buildList(); exApply();
+  resets.push(function(){ ex.rx = 52; ex.rz = -28; $("#exGap").value = 38; $$(".exL",exObj).forEach(function(d){ d.style.opacity = 1; d.classList.remove("hi"); }); buildList(); exApply(); });
+
+  /* ---------- A/B ---------- */
+  var mk = function(s){ return '<svg viewBox="0 0 200 120" aria-hidden="true">' + s + '</svg>'; };
+  var AB = [
+    { q:"1. Вирівнювання: де текст і картинка вирівняні?", better:0,
+      a: mk('<rect width="200" height="120" fill="#fff"/><rect x="16" y="18" width="62" height="84" rx="8" fill="#7FC4FF"/><rect x="92" y="22" width="88" height="10" rx="5" fill="#0F6E6E"/><rect x="92" y="44" width="80" height="7" rx="3" fill="#9DB8B4"/><rect x="92" y="58" width="86" height="7" rx="3" fill="#9DB8B4"/><rect x="92" y="72" width="66" height="7" rx="3" fill="#9DB8B4"/>'),
+      b: mk('<rect width="200" height="120" fill="#fff"/><rect x="22" y="26" width="62" height="84" rx="8" fill="#7FC4FF"/><rect x="104" y="14" width="80" height="10" rx="5" fill="#0F6E6E"/><rect x="92" y="44" width="80" height="7" rx="3" fill="#9DB8B4"/><rect x="112" y="60" width="70" height="7" rx="3" fill="#9DB8B4"/><rect x="98" y="82" width="66" height="7" rx="3" fill="#9DB8B4"/>'),
+      why:"У варіанті А всі рядки починаються по одній лінії, а картинка вирівняна з текстом по верху. У Б елементи розкидані навмання." },
+    { q:"2. Близькість: де зрозуміліше, який підпис до якого фото?", better:1,
+      a: mk('<rect width="200" height="120" fill="#fff"/><rect x="14" y="14" width="76" height="52" rx="6" fill="#F2B134"/><rect x="110" y="14" width="76" height="52" rx="6" fill="#FF6F59"/><rect x="60" y="92" width="80" height="8" rx="4" fill="#0F6E6E"/><rect x="60" y="104" width="80" height="8" rx="4" fill="#0F6E6E"/>'),
+      b: mk('<rect width="200" height="120" fill="#fff"/><rect x="14" y="14" width="76" height="52" rx="6" fill="#F2B134"/><rect x="110" y="14" width="76" height="52" rx="6" fill="#FF6F59"/><rect x="14" y="74" width="66" height="8" rx="4" fill="#0F6E6E"/><rect x="110" y="74" width="66" height="8" rx="4" fill="#0F6E6E"/>'),
+      why:"У варіанті Б кожен підпис стоїть одразу під своїм фото. В А обидва підписи далеко внизу, і не ясно, який до чого." },
+    { q:"3. Головне: де одразу видно, про що плакат?", better:1,
+      a: mk('<rect width="200" height="120" fill="#fff"/><g fill="#0F6E6E"><rect x="20" y="20" width="70" height="14" rx="4"/><rect x="110" y="20" width="70" height="14" rx="4"/><rect x="20" y="52" width="70" height="14" rx="4"/><rect x="110" y="52" width="70" height="14" rx="4"/><rect x="20" y="84" width="70" height="14" rx="4"/><rect x="110" y="84" width="70" height="14" rx="4"/></g>'),
+      b: mk('<rect width="200" height="120" fill="#fff"/><rect x="20" y="16" width="160" height="34" rx="6" fill="#FF6F59"/><g fill="#9DB8B4"><rect x="20" y="64" width="110" height="8" rx="4"/><rect x="20" y="80" width="90" height="8" rx="4"/><rect x="20" y="96" width="100" height="8" rx="4"/></g>'),
+      why:"У Б головний заголовок великий і яскравий, а решта менша. В А всі елементи однакові, тож око не знає, з чого почати." },
+    { q:"4. Повтор: де картки виглядають як одне ціле?", better:0,
+      a: mk('<rect width="200" height="120" fill="#fff"/><g fill="#fff" stroke="#0F6E6E" stroke-width="2"><rect x="12" y="24" width="52" height="72" rx="10"/><rect x="74" y="24" width="52" height="72" rx="10"/><rect x="136" y="24" width="52" height="72" rx="10"/></g><g fill="#FF6F59"><circle cx="38" cy="48" r="11"/><circle cx="100" cy="48" r="11"/><circle cx="162" cy="48" r="11"/></g><g fill="#9DB8B4"><rect x="22" y="72" width="32" height="6" rx="3"/><rect x="84" y="72" width="32" height="6" rx="3"/><rect x="146" y="72" width="32" height="6" rx="3"/></g>'),
+      b: mk('<rect width="200" height="120" fill="#fff"/><rect x="12" y="24" width="52" height="72" rx="0" fill="#F2B134"/><rect x="74" y="34" width="52" height="56" rx="26" fill="#7FC4FF"/><rect x="136" y="18" width="52" height="84" rx="6" fill="#fff" stroke="#FF6F59" stroke-width="4" stroke-dasharray="6 4"/><circle cx="38" cy="48" r="8" fill="#0F6E6E"/><rect x="88" y="54" width="24" height="18" fill="#FF6F59"/><polygon points="162,40 172,60 152,60" fill="#5B3B8C"/>'),
+      why:"В А картки мають однакову форму, колір і будову, тому сприймаються як одна система. У Б кожна картка «з іншого плаката»." }
+  ];
+  var abState = [];
+  function buildAB(){
+    var host = $("#abHost"); host.innerHTML = ""; abState = AB.map(function(){ return null; });
+    AB.forEach(function(p,i){
+      var box = document.createElement("div"); box.className = "pair";
+      var q = document.createElement("div"); q.className = "q"; q.textContent = p.q; box.appendChild(q);
+      var opts = document.createElement("div"); opts.className = "opts";
+      [p.a,p.b].forEach(function(svg,j){
+        var b = document.createElement("button"); b.type = "button"; b.innerHTML = svg + (j === 0 ? "Варіант А" : "Варіант Б");
+        b.setAttribute("aria-label", "Варіант " + (j === 0 ? "А" : "Б") + " для запитання " + (i+1));
+        b.addEventListener("click", function(){
+          if(abState[i] !== null) return;
+          abState[i] = j;
+          var btns = $$("button",opts);
+          btns.forEach(function(x,k){ x.disabled = true; if(k === p.better) x.classList.add("right"); else if(k === j) x.classList.add("wrong"); });
+          var fb = document.createElement("div"); fb.className = "fb " + (j === p.better ? "ok" : "no");
+          fb.textContent = (j === p.better ? "Правильно. " : "Не зовсім. ") + p.why; box.appendChild(fb);
+          scoreAB();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); host.appendChild(box);
+    });
+    $("#abMsg").textContent = "";
+  }
+  function scoreAB(){
+    var done = abState.filter(function(x){ return x !== null; }).length;
+    var ok = abState.filter(function(x,i){ return x === AB[i].better; }).length;
+    pts.ab = ok === 4 ? 2 : (ok >= 2 ? 1 : 0);
+    $("#abMsg").textContent = done === AB.length ? "Правильних відповідей: " + ok + " з 4." : "";
+    update();
+  }
+  buildAB();
+  resets.push(function(){ pts.ab = 0; buildAB(); });
+
+  /* ---------- mini editor ---------- */
+  var ART = {
+    house:'<svg viewBox="0 0 90 80"><rect x="14" y="34" width="62" height="44" fill="#E8D7B5" stroke="#7A5A2B" stroke-width="2"/><polygon points="6,36 45,6 84,36" fill="#C0392B"/><rect x="38" y="50" width="14" height="28" fill="#7A4B25"/><rect x="56" y="44" width="12" height="12" fill="#4A90E2"/></svg>',
+    tree:'<svg viewBox="0 0 50 80"><rect x="21" y="60" width="8" height="18" fill="#7A4B25"/><polygon points="25,4 44,34 6,34" fill="#2E7D4F"/><polygon points="25,20 48,50 2,50" fill="#2A7048"/><polygon points="25,36 50,66 0,66" fill="#256340"/></svg>',
+    sun:'<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="18" fill="#FFC93C"/></svg>',
+    cloud:'<svg viewBox="0 0 80 40"><ellipse cx="30" cy="24" rx="26" ry="14" fill="#fff"/><ellipse cx="50" cy="18" rx="22" ry="14" fill="#fff"/></svg>'
+  };
+  var EL0 = [
+    {id:"sun", name:"Сонце", x:.08, y:.08, w:.12, h:.18},
+    {id:"cloud", name:"Хмара", x:.12, y:.12, w:.2, h:.15},
+    {id:"tree", name:"Ялинка", x:.72, y:.42, w:.12, h:.29},
+    {id:"house", name:"Будинок", x:.38, y:.6, w:.22, h:.3},
+    {id:"title", name:"Заголовок", x:.04, y:.86, w:0, h:0}
+  ];
+  var els = [], sel = null, drag = null;
+  var board = $("#board");
+  function buildBoard(){
+    board.innerHTML = "";
+    [1/3,2/3].forEach(function(f){
+      var v = document.createElement("div"); v.className = "third v"; v.style.left = (f*100) + "%"; board.appendChild(v);
+      var h = document.createElement("div"); h.className = "third h"; h.style.top = (f*100) + "%"; board.appendChild(h);
+    });
+    [[1/3,1/3],[2/3,1/3],[1/3,2/3],[2/3,2/3]].forEach(function(p){ var d = document.createElement("div"); d.className = "dot"; d.style.left = (p[0]*100) + "%"; d.style.top = (p[1]*100) + "%"; board.appendChild(d); });
+    els = EL0.map(function(e){ return {id:e.id, name:e.name, x:e.x, y:e.y, w:e.w, h:e.h}; });
+    els.forEach(function(e){
+      var d = document.createElement("div"); d.className = "el" + (e.id === "title" ? " title" : ""); d.setAttribute("data-id", e.id);
+      d.setAttribute("tabindex","0"); d.setAttribute("role","button"); d.setAttribute("aria-label", e.name);
+      if(e.id === "title"){ d.textContent = "Мій дім"; } else { d.innerHTML = ART[e.id]; d.style.width = (e.w*100) + "%"; d.style.height = (e.h*100) + "%"; }
+      d.addEventListener("pointerdown", function(ev){
+        select(e.id);
+        var r = board.getBoundingClientRect();
+        drag = {id:e.id, ox:(ev.clientX - r.left)/r.width - e.x, oy:(ev.clientY - r.top)/r.height - e.y};
+        try{ d.setPointerCapture(ev.pointerId); }catch(er){} ev.preventDefault();
+      });
+      d.addEventListener("keydown", function(ev){
+        var m = {ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[ev.key];
+        if(m){ select(e.id); e.x = clampX(e, e.x + m[0]); e.y = clampY(e, e.y + m[1]); pos(); ev.preventDefault(); }
+      });
+      board.appendChild(d);
+    });
+    sel = null; $("#selName").textContent = "нічого"; pos();
+  }
+  function dims(e){
+    var d = $('.el[data-id="'+e.id+'"]', board), r = board.getBoundingClientRect();
+    return {w: d.offsetWidth / r.width, h: d.offsetHeight / r.height};
+  }
+  function clampX(e,x){ var s = dims(e); return Math.max(0, Math.min(1 - s.w, x)); }
+  function clampY(e,y){ var s = dims(e); return Math.max(0, Math.min(1 - s.h, y)); }
+  function pos(){
+    els.forEach(function(e,i){
+      var d = $('.el[data-id="'+e.id+'"]', board);
+      d.style.left = (e.x*100) + "%"; d.style.top = (e.y*100) + "%"; d.style.zIndex = 10 + i;
+      d.classList.toggle("sel", sel === e.id);
+    });
+  }
+  function select(id){ sel = id; var e = els.filter(function(x){ return x.id === id; })[0]; $("#selName").textContent = e ? e.name : "нічого"; pos(); }
+  board.addEventListener("pointermove", function(ev){
+    if(!drag) return;
+    var r = board.getBoundingClientRect(), e = els.filter(function(x){ return x.id === drag.id; })[0];
+    e.x = clampX(e, (ev.clientX - r.left)/r.width - drag.ox); e.y = clampY(e, (ev.clientY - r.top)/r.height - drag.oy); pos();
+  });
+  window.addEventListener("pointerup", function(){ drag = null; });
+  board.addEventListener("pointerdown", function(ev){ if(ev.target === board){ sel = null; $("#selName").textContent = "нічого"; pos(); } });
+  $("#edUp").addEventListener("click", function(){ if(!sel) return; var i = els.findIndex(function(x){ return x.id === sel; }); if(i < els.length-1){ var t = els[i]; els[i] = els[i+1]; els[i+1] = t; pos(); } });
+  $("#edDown").addEventListener("click", function(){ if(!sel) return; var i = els.findIndex(function(x){ return x.id === sel; }); if(i > 0){ var t = els[i]; els[i] = els[i-1]; els[i-1] = t; pos(); } });
+  $("#edReset").addEventListener("click", function(){ buildBoard(); $("#edChecks").innerHTML = ""; });
+  $("#thirds").addEventListener("change", function(){ board.classList.toggle("nothirds", !this.checked); });
+  $("#edCheck").addEventListener("click", function(){
+    var house = els.filter(function(x){ return x.id === "house"; })[0], title = els.filter(function(x){ return x.id === "title"; })[0];
+    var hs = dims(house), ts = dims(title);
+    var hx = house.x + hs.w/2, hy = house.y + hs.h/2, tx = title.x + ts.w/2, ty = title.y + ts.h/2;
+    var near = [[1/3,1/3],[2/3,1/3],[1/3,2/3],[2/3,2/3]].some(function(p){ return Math.abs(hx-p[0]) < .07 && Math.abs(hy-p[1]) < .1; });
+    var tOk = Math.abs(tx - .5) < .04 && ty < 1/3;
+    var ul = $("#edChecks"); ul.innerHTML = "";
+    [[near,"Будинок стоїть біля перетину ліній третин.","Центр будинку ще далеко від червоних перетинів."],[tOk,"Заголовок по центру у верхній третині.","Заголовок має бути по центру й у верхній третині."]].forEach(function(r){
+      var li = document.createElement("li"); li.className = r[0] ? "ok" : "no"; li.textContent = (r[0] ? "Так. " : "Ще ні. ") + (r[0] ? r[1] : r[2]); ul.appendChild(li);
+    });
+    pts.ed = Math.max(pts.ed, (near ? 1 : 0) + (tOk ? 1 : 0)); update();
+  });
+  buildBoard();
+  window.addEventListener("resize", pos);
+  resets.push(function(){ pts.ed = 0; $("#thirds").checked = true; board.classList.remove("nothirds"); buildBoard(); $("#edChecks").innerHTML = ""; });
+
+  /* ---------- tasks ---------- */
+  ["z1","z2"].forEach(function(id){
+    var steps = $$('[data-step="'+id+'"]');
+    function prog(){
+      var d = steps.filter(function(x){ return x.checked; }).length;
+      $("#prog-"+id).textContent = "Виконано " + d + " з " + steps.length + " кроків"; $("#bar-"+id).style.width = (100*d/steps.length) + "%";
+    }
+    steps.forEach(function(c){ c.addEventListener("change", prog); });
+    var cr = $$('[data-crit="'+id+'"] input');
+    cr.forEach(function(c){ c.addEventListener("change", function(){ pts[id] = cr.filter(function(x){ return x.checked; }).length; update(); }); });
+    prog();
+    resets.push(function(){ steps.forEach(function(c){ c.checked = false; }); cr.forEach(function(c){ c.checked = false; }); pts[id] = 0; prog(); });
+  });
+
+  function update(){
+    $("#s-ab").textContent = pts.ab + " з 2";
+    $("#s-ed").textContent = pts.ed + " з 2";
+    $("#s-z1").textContent = pts.z1 + " з 3";
+    $("#s-z2").textContent = pts.z2 + " з 5";
+    $("#s-tot").textContent = (pts.ab + pts.ed + pts.z1 + pts.z2) + " з 12";
+  }
+  update();
+
+  /* ---------- clear ---------- */
+  var timer = null, cbtns = [$("#clearTop"), $("#clearBottom")];
+  function clearAll(){ resets.forEach(function(fn){ fn(); }); update(); window.scrollTo(0,0); }
+  cbtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(!btn.getAttribute("data-ask")){
+        cbtns.forEach(function(b){ b.setAttribute("data-ask","1"); b.textContent = "Точно очистити? Натисни ще раз"; });
+        timer = setTimeout(function(){ cbtns.forEach(function(b){ b.removeAttribute("data-ask"); b.textContent = "Очистити"; }); }, 4000);
+      } else {
+        clearTimeout(timer);
+        cbtns.forEach(function(b){ b.removeAttribute("data-ask"); b.textContent = "Очистити"; });
+        clearAll();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
